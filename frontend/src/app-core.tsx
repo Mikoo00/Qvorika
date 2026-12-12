@@ -119,14 +119,14 @@ function AccountMenu({ user }: { user: User }) {
     };
   }, [open]);
   return <div className="account-menu" ref={element}>
-    <button className="button button-outline small account-trigger" type="button" ref={trigger} aria-expanded={open} aria-controls="account-panel"
-      onClick={() => setOpen(value => !value)}>{user.name} <span aria-hidden="true">⌄</span></button>
+    <button className="button button-outline small account-trigger" type="button" ref={trigger} aria-label={t('Меню аккаунта')} aria-expanded={open} aria-controls="account-panel"
+      onClick={() => setOpen(value => !value)}><Glyph name="account" size={18} /><span className="account-name">{user.name}</span><Glyph name="down" size={14} /></button>
     <div className="account-panel" id="account-panel" inert={!open}>
       <strong className="account-panel-name">{user.name}</strong>
       <a href="/app">{t('Мой кабинет')}</a><a href="/app/account">{t('Безопасность аккаунта')}</a>
       <button className="account-logout" type="button" onClick={async () => {
         try { await api('/api/logout', 'POST'); location.assign('/'); } catch (issue) { setError(message(issue)); }
-      }}>{t('Выйти')}</button>
+      }}><Glyph name="logout" size={17} />{t('Выйти')}</button>
       {error && <Notice error>{error}</Notice>}
     </div>
   </div>;
@@ -137,7 +137,7 @@ export function Header({ user, nav }: { user?: User | null; nav?: ReactNode }) {
     <div className="shell header-inner"><Brand />
       {user ? <AccountMenu user={user} /> : <div className="header-actions">
         <a className="link-button" href="/auth">{t('Войти')}</a>
-        <a className="button small signup-link" href="/auth?mode=register">{t('Регистрация')}</a></div>}
+        <a className="button small signup-link" href="/auth?mode=register"><span className="signup-label">{t('Создать аккаунт')}</span><span className="signup-label-short">{t('Регистрация')}</span></a></div>}
     </div>
     <div className="shell preferences-row site-subnav">{nav}<Preferences /></div>
   </header>;
