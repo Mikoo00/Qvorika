@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Нет подключения — Кворика</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #f8f7f2; color: #171721; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; }
+    main { padding: 24px; max-width: 32rem; }
+    h1 { font-size: clamp(1.7rem, 7vw, 2.5rem); line-height: 1.15; }
+    p { line-height: 1.55; }
+    a { color: #2c25e9; }
+    @media (prefers-color-scheme: dark) {
+      :root { background: #111318; color: #f4f3fc; }
+      a { color: #b6afff; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Нет подключения к интернету</h1>
+    <p>Проверьте соединение и обновите страницу.</p>
+    <a href="/">На главную</a>
+  </main>
+</body>
+</html>

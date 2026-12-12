@@ -1,0 +1,1 @@
+ALTER TABLE attempts ADD COLUMN draft_version INTEGER NOT NULL DEFAULT 0;

@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://qvorika:${POSTGRES_PASSWORD:-qvorika-development}@db:5432/qvorika
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: qvorika
+      POSTGRES_USER: qvorika
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qvorika-development}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qvorika -d qvorika"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - qvorika-data:/var/lib/postgresql/data
+volumes:
+  qvorika-data:
