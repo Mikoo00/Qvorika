@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from .accounts import NOTICE_VERSION, account_action, auth, current_user, mail_config, session_digest
-from .core import APIError, LIMITS_POOL, POOL, ROOT, domain, fail, many, now, one, throttle
+from .core import APIError, DATABASE_CONFIGURED, LIMITS_POOL, POOL, ROOT, domain, fail, many, now, one, throttle
 from .forms_api import FORM_ROWS, author_action, catalog, create_form, summary
 from .staff_api import feedback, is_staff, staff
 from .take_api import take_action
@@ -24,23 +24,46 @@ PUBLIC_ORIGIN = os.getenv("QVORIKA_PUBLIC_ORIGIN", "").rstrip("/")
 FILE_ROUTES = {"/manifest.webmanifest", "/sw.js", "/offline.html", "/preferences.js", "/styles.css"}
 MAX_BODY = 1024 * 1024
 PRIVACY = None
+DB_READY = False
 
 
 @asynccontextmanager
 async def lifespan(_app):
-    global PRIVACY
+    global PRIVACY, DB_READY
     PRIVACY = domain("readPrivacySettings", os.getenv("QVORIKA_PRIVACY"))
-    POOL.open()
-    LIMITS_POOL.open()
+    DB_READY = False
+    if not DATABASE_CONFIGURED:
+        LOGGER.error("DATABASE_URL is not configured; serving the frontend with API disabled.")
+        yield
+        return
     try:
+        POOL.open()
+        LIMITS_POOL.open()
         POOL.wait(timeout=10)
         with POOL.connection() as db:
             db.execute("SELECT pg_advisory_xact_lock(54782013)")
             db.execute(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
             if not one(db, "SELECT id FROM forms WHERE slug='demo'"):
                 create_form(db, None, domain("demoForm"), slug="demo", state="published")
+        DB_READY = True
+        LOGGER.info("Qvorika database startup completed.")
+    except Exception:
+        LOGGER.exception("Qvorika database startup failed; frontend remains available.")
+        DB_READY = False
+        try:
+            LIMITS_POOL.close()
+        except Exception:
+            LOGGER.exception("Could not close the rate-limit connection pool after startup failure.")
+        try:
+            POOL.close()
+        except Exception:
+            LOGGER.exception("Could not close the main connection pool after startup failure.")
+        yield
+        return
+    try:
         yield
     finally:
+        DB_READY = False
         LIMITS_POOL.close()
         POOL.close()
 
@@ -177,8 +200,18 @@ def dispatch(request, endpoint, data):
     return final
 
 
+@app.get("/api/health")
+def health():
+    return JSONResponse(
+        {"ok": True, "database": "ready" if DB_READY else "unavailable"},
+        status_code=200 if DB_READY else 503,
+    )
+
+
 @app.api_route("/api/{endpoint:path}", methods=["GET", "POST", "PUT", "DELETE"])
 async def route(request: Request, endpoint: str):
+    if not DB_READY:
+        return JSONResponse({"error": "База данных пока недоступна. Проверьте DATABASE_URL в настройках хостинга."}, 503)
     data = {}
     if request.method != "GET":
         origin = request.headers.get("origin")
