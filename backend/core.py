@@ -12,7 +12,8 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 ROOT = Path(__file__).resolve().parents[1]
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://qvorika:qvorika@127.0.0.1:5432/qvorika")
+DATABASE_CONFIGURED = bool(os.getenv("DATABASE_URL", "").strip())
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip() or "postgresql://qvorika:qvorika@127.0.0.1:5432/qvorika"
 POOL = ConnectionPool(
     DATABASE_URL,
     kwargs={"row_factory": dict_row, "prepare_threshold": None}, min_size=1, max_size=12, open=False,
