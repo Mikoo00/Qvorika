@@ -13,6 +13,9 @@ const marks: Record<string, ReactNode> = {
   box: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6m-6 4h6m-6 4h3" /></>,
   install: <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />,
   moon: <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z" />,
+  account: <><circle cx="12" cy="8" r="3.2" /><path d="M5 20v-1a7 5 0 0 1 14 0v1" /></>,
+  down: <path d="m6 9 6 6 6-6" />,
+  logout: <path d="M10 4H5v16h5m5-12 4 4-4 4m4-4H9" />,
 };
 
 export default function Glyph({ name, size = 20 }: { name: string; size?: number }) {
