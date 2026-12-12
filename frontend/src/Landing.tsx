@@ -4,14 +4,14 @@ import Glyph from './Glyph';
 import ThemedIllustration from './ThemedIllustration';
 import { enableInstallation } from '../../public/install.js';
 
-type Format = { theme: string; glyph: string; title: string; detail: string; examples: string[] };
+type Format = { theme: string; glyph: string; kind: 'single' | 'multi' | 'order' | 'match'; title: string; detail: string };
 
 const formats: Format[] = [
-  { theme: 'lilac', glyph: 'circle', title: 'Один вариант', detail: 'Участник выбирает один ответ из предложенных.', examples: ['Меркурий', 'Венера'] },
-  { theme: 'lilac', glyph: 'check', title: 'Несколько правильных ответов', detail: 'Участник отмечает все верные варианты.', examples: ['Меркурий', 'Венера'] },
-  { theme: 'sand', glyph: 'order', title: 'Порядок действий', detail: 'Предложите участнику расставить элементы в нужном порядке.', examples: ['Гипотеза', 'Эксперимент'] },
-  { theme: 'mint', glyph: 'match', title: 'Сопоставление', detail: 'Попросите связать понятия, примеры или определения.', examples: ['Земля — Планета', 'Луна — Спутник'] },
-];
+  { theme: 'lilac', glyph: 'circle', kind: 'single', title: 'Один вариант', detail: 'Участник выбирает один ответ из предложенных.' },
+  { theme: 'lilac', glyph: 'check', kind: 'multi', title: 'Несколько правильных ответов', detail: 'Участник отмечает все верные варианты.' },
+  { theme: 'sand', glyph: 'order', kind: 'order', title: 'Порядок действий', detail: 'Предложите участнику расставить элементы в нужном порядке.' },
+  { theme: 'mint', glyph: 'match', kind: 'match', title: 'Сопоставление', detail: 'Попросите связать понятия, примеры или определения.' },
+]
 
 const steps = [
   ['box', 'Соберите форму', 'Добавьте вопросы. Для теста задайте баллы и время на прохождение.'],
@@ -62,7 +62,12 @@ export default function Landing() {
           <article className={'feature ' + format.theme} key={format.title}>
             <span className="feature-icon"><Glyph name={format.glyph} size={22} /></span>
             <h3>{t(format.title)}</h3><p>{t(format.detail)}</p>
-            <div className="format-demo" aria-hidden="true">{format.examples.map((example) => <div key={example}>{t(example)}</div>)}</div>
+            <div className="format-demo" aria-hidden="true">
+              {format.kind === 'single' && <><div><b className="radio-art selected" /> {t('Меркурий')}</div><div><b className="radio-art" /> {t('Венера')}</div></>}
+              {format.kind === 'multi' && <><div><Glyph name="check" size={15} /> {t('Меркурий')}</div><div><Glyph name="check" size={15} /> {t('Венера')}</div></>}
+              {format.kind === 'order' && <><div><b>1</b> {t('Гипотеза')}</div><div><b>2</b> {t('Эксперимент')}</div></>}
+              {format.kind === 'match' && <><div><span>{t('Земля')}</span><i /><span>{t('Планета')}</span></div><div><span>{t('Луна')}</span><i /><span>{t('Спутник')}</span></div></>}
+            </div>
           </article>
         ))}</div>
       </section>
