@@ -1,11 +1,7 @@
 {
   "functions": {
     "api/index.py": {
-      "includeFiles": [
-        "backend/**",
-        "public/**",
-        "frontend/dist/**"
-      ]
+      "includeFiles": "backend/**,public/**,frontend/dist/**"
     }
   }
 }
