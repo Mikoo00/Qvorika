@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://qvorika:qvorika@127.0.0.1:5432/qvorika")
 POOL = ConnectionPool(
     DATABASE_URL,
-    kwargs={"row_factory": dict_row}, min_size=1, max_size=12, open=False,
+    kwargs={"row_factory": dict_row, "prepare_threshold": None}, min_size=1, max_size=12, open=False,
 )
 LIMITS_POOL = ConnectionPool(DATABASE_URL, kwargs={"row_factory": dict_row}, min_size=0, max_size=4, open=False)
 
