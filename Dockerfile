@@ -1,11 +1,10 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
-RUN npm install --global pnpm@10.30.0
-COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./frontend/
-RUN pnpm --dir frontend install --frozen-lockfile
+COPY frontend/package.json ./frontend/
+RUN npm --prefix frontend install
 COPY frontend ./frontend
 COPY public ./public
-RUN pnpm --dir frontend build
+RUN npm --prefix frontend run build
 
 FROM python:3.12-slim-bookworm
 WORKDIR /app
