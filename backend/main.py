@@ -69,7 +69,7 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Qvorika", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.mount("/assets", StaticFiles(directory=PUBLIC / "assets"), name="images")
+app.mount("/assets", StaticFiles(directory=PUBLIC / "assets", check_dir=False), name="images")
 if (DIST / "app-assets").is_dir():
     app.mount("/app-assets", StaticFiles(directory=DIST / "app-assets"), name="application")
 
