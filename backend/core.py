@@ -17,7 +17,7 @@ POOL = ConnectionPool(
     DATABASE_URL,
     kwargs={"row_factory": dict_row, "prepare_threshold": None}, min_size=1, max_size=12, open=False,
 )
-LIMITS_POOL = ConnectionPool(DATABASE_URL, kwargs={"row_factory": dict_row}, min_size=0, max_size=4, open=False)
+LIMITS_POOL = ConnectionPool(DATABASE_URL, kwargs={"row_factory": dict_row, "prepare_threshold": None}, min_size=0, max_size=4, open=False)
 
 
 class APIError(Exception):
